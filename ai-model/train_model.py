@@ -1,31 +1,3 @@
-"""
-=====================================================
-DỰ ĐOÁN NGUY CƠ TÁI NHẬP VIỆN < 30 NGÀY
-Bệnh nhân đái tháo đường - Bộ dữ liệu Diabetes 130-US hospitals
-Phiên bản cải tiến (v3)
-=====================================================
-
-Những điểm cải tiến so với bản v2:
-1. Thêm CatBoostClassifier vào danh sách model so sánh (RandomForest,
-   GradientBoosting, LogisticRegression, CatBoost)
-2. Cập nhật bước feature importance để hỗ trợ cả CatBoost
-3. (Giữ nguyên toàn bộ pipeline tiền xử lý + SMOTE + tuning ngưỡng của v2)
-
-Các điểm cải tiến kế thừa từ v2:
-1. Bổ sung nhiều thuộc tính quan trọng (chẩn đoán, độ tuổi, thuốc,
-   xét nghiệm A1C/glucose, insulin, thay đổi đơn thuốc, ...)
-2. Gom nhóm mã chẩn đoán ICD-9 (diag_1/2/3) thành các nhóm bệnh lớn
-3. Mã hóa biến phân loại (One-Hot Encoding) thông qua ColumnTransformer
-4. Xử lý mất cân bằng dữ liệu bằng SMOTE (không kết hợp với
-   class_weight="balanced" để tránh "phạt kép" lớp đa số)
-5. So sánh nhiều mô hình bằng ROC-AUC, PR-AUC thay vì chỉ accuracy
-6. Tinh chỉnh ngưỡng phân loại (threshold tuning) cho TỪNG mô hình,
-   chọn mô hình tốt nhất dựa trên F1 ở ngưỡng tối ưu
-7. Lưu lại pipeline hoàn chỉnh (tiền xử lý + mô hình) để dùng khi suy luận
-
-LƯU Ý CÀI ĐẶT:
-    pip install catboost
-"""
 
 import warnings
 warnings.filterwarnings("ignore")
@@ -268,18 +240,6 @@ models = {
     ),
 }
 
-# LƯU Ý: KHÔNG dùng class_weight="balanced" cùng với SMOTE.
-# SMOTE đã cân bằng tập train (oversample lớp 1) bằng cách sinh thêm
-# mẫu tổng hợp. Nếu cộng thêm class_weight="balanced", mô hình bị
-# "phạt kép" lớp 0 -> với các mô hình dạng cây, điều này có thể khiến
-# hầu hết xác suất dự đoán lớp 1 bị đẩy xuống dưới 0.5, làm recall = 0
-# ở ngưỡng mặc định dù ROC-AUC vẫn ổn. Chỉ nên chọn MỘT trong hai
-# cơ chế cân bằng (ở đây ta chọn SMOTE).
-#
-# LƯU Ý VỀ CATBOOST: vì pipeline đã OneHotEncode toàn bộ biến categorical
-# trước khi vào model, CatBoost ở đây chạy trên dữ liệu dạng số (dense)
-# giống các model khác, KHÔNG khai báo cat_features riêng. Điều này giúp
-# so sánh công bằng giữa 4 model trên cùng một pipeline tiền xử lý.
 
 
 # =====================================================
